@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { createClient } from '@supabase/supabase-js';
+import Link from 'next/link';
+import { getSupabaseBrowserClient } from './supabase-browser';
 
 const fields = [
   { name: 'username', label: '아이디', placeholder: '사용할 아이디', autoComplete: 'username' },
@@ -38,16 +39,13 @@ export default function SignupPage() {
     let active = true;
 
     async function initialize() {
-      const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-      const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-      if (!url || !key) {
-        setPhase('disabled');
-        setMessage('Supabase 환경 변수를 설정하면 회원가입을 사용할 수 있습니다.');
-        return;
-      }
-
       try {
-        client.current ??= createClient(url, key);
+        client.current = getSupabaseBrowserClient();
+        if (!client.current) {
+          setPhase('disabled');
+          setMessage('Supabase 환경 변수를 설정하면 회원가입을 사용할 수 있습니다.');
+          return;
+        }
         const callbackError = new URLSearchParams(window.location.hash.slice(1)).get('error');
         const { data, error } = await client.current.auth.getSession();
         if (!active) return;
@@ -144,6 +142,7 @@ export default function SignupPage() {
             <h2>{phase === 'email' ? '이메일을 확인해 주세요' : '회원가입이 완료됐어요'}</h2>
             <p>{phase === 'email' ? '받은 편지함에서 확인 링크를 열면 회원 정보가 저장됩니다.' : '회원 정보가 저장되었습니다.'}</p>
             {phase === 'email' && <button type="button" onClick={() => setPhase('form')}>가입 양식으로 돌아가기</button>}
+            {phase === 'complete' && <Link className="action-link" href="/login">로그인 페이지로 이동</Link>}
           </div>
         ) : (
           <form onSubmit={submit} aria-busy={phase === 'saving'}>
@@ -167,6 +166,7 @@ export default function SignupPage() {
               <button type="submit">{phase === 'saving' ? '처리 중…' : user ? '회원 정보 저장' : '가입하기'}</button>
             </fieldset>
             {message && <p className="error" role="alert">{message}</p>}
+            <p className="account-link">이미 가입하셨나요? <Link href="/login">로그인</Link></p>
           </form>
         )}
       </section>

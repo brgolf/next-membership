@@ -17,3 +17,7 @@ button { margin-top: .35rem; cursor: pointer; border: 0; background: #145b44; co
 button:disabled { background: #516e64; cursor: default; }
 .error { color: #9d2634; }
 .notice { margin-top: 1.5rem; border-top: 1px solid #d6e2dc; }
+.account-link { margin: 1.25rem 0 0; color: #4d655d; }
+.account-link a { color: #145b44; font-weight: 700; text-underline-offset: .2em; }
+.action-link { display: flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: .65rem .8rem; border-radius: .6rem; background: #145b44; color: white; font-weight: 700; text-decoration: none; }
+.login-email { overflow-wrap: anywhere; }
